@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para una galaxia por descubrir</title>
+    <!-- Importar fuentes de Google: Cursiva elegante y fuente de texto limpia -->
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+            font-family: 'Montserrat', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        #mensaje-container {
+            position: relative;
+            z-index: 2;
+            width: 90%;
+            max-width: 550px;
+            text-align: center;
+            color: #fff;
+            opacity: 0; /* Oculto al inicio */
+            transform: translateY(30px);
+            transition: opacity 3s ease, transform 3s ease;
+            pointer-events: none;
+            background: rgba(20, 0, 15, 0.4);
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(255, 105, 180, 0.2);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 182, 193, 0.2);
+        }
+
+        #mensaje-container.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 4.5rem;
+            color: #ff99cc;
+            text-shadow: 0 0 20px rgba(255, 153, 204, 0.8), 0 0 40px rgba(255, 153, 204, 0.4);
+            margin-bottom: 10px;
+            animation: latido 3s infinite ease-in-out;
+            line-height: 1.1;
+        }
+
+        .fecha {
+            font-size: 1.2rem;
+            color: #fce4ec;
+            letter-spacing: 5px;
+            margin-bottom: 25px;
+            font-weight: 300;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+
+        .texto {
+            font-size: 1.15rem;
+            line-height: 1.7;
+            font-weight: 200;
+            color: #ffe6f2;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+        }
+
+        .resaltado {
+            color: #fff;
+            font-weight: 500;
+            font-style: italic;
+            text-shadow: 0 0 15px #ff99cc;
+            display: block;
+            margin-top: 15px;
+            font-size: 1.3rem;
+        }
+
+        @keyframes latido {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Responsive para teléfonos pequeños */
+        @media (max-width: 480px) {
+            h1 { font-size: 3.5rem; }
+            .fecha { font-size: 1rem; }
+            .texto { font-size: 1rem; }
+            #mensaje-container { padding: 30px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="universo"></canvas>
+
+    <div id="mensaje-container">
+        <h1>Feliz Cumpleaños</h1>
+        <div class="fecha">20/08/2026</div>
+        <p class="texto">
+            Este día fue el que naciste.<br><br>
+            Sé que no te conozco del todo, pero algo me dice que eres una persona distinta al resto, con un gran corazón y muchas cosas por decir...
+            <span class="resaltado">como una galaxia queriendo ser descubierta.</span>
+        </p>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('universo');
+        const ctx = canvas.getContext('2d');
+        let w, h;
+
+        function redimensionar() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', redimensionar);
+        redimensionar();
+
+        // Configuración de fases
+        let fase = 'viaje'; // viaje -> estrella -> bigbang -> rosa
+        let velocidadViaje = 15;
+        let fondoColor = { r: 0, g: 0, b: 5, a: 0.3 };
+        let estrellaCentral = { radio: 0, brillo: 0, resplandor: 0 };
+        
+        // --- EFECTO 3D VIAJE ESPACIAL ---
+        class EstrellaViaje {
+            constructor() {
+                this.x = (Math.random() - 0.5) * w * 2;
+                this.y = (Math.random() - 0.5) * h * 2;
+                this.z = Math.random() * w;
+                this.pz = this.z;
+            }
+            actualizar() {
+                this.z -= velocidadViaje;
+                if (this.z < 1) {
+                    this.z = w;
+                    this.x = (Math.random() - 0.5) * w * 2;
+                    this.y = (Math.random() - 0.5) * h * 2;
+                    this.pz = this.z;
+                }
+            }
+            dibujar() {
+                let sx = (this.x / this.z) * (w / 2) + w / 2;
+                let sy = (this.y / this.z) * (h / 2) + h / 2;
+                let px = (this.x / this.pz) * (w / 2) + w / 2;
+                let py = (this.y / this.pz) * (h / 2) + h / 2;
+                this.pz = this.z;
+
+                ctx.beginPath();
+                ctx.moveTo(px, py);
+                ctx.lineTo(sx, sy);
+                ctx.lineWidth = (1 - this.z / w) * 3;
+                ctx.strokeStyle = 'rgba(255, 255, 255, ' + (1 - this.z / w) + ')';
+                ctx.stroke();
+            }
+        }
+
+        // --- PARTICULAS BIG BANG ---
+        class ParticulaExplosion {
+            constructor() {
+                this.x = w / 2;
+                this.y = h / 2;
+                const angulo = Math.random() * Math.PI * 2;
+                const velocidad = Math.random() * 20 + 5;
+                this.vx = Math.cos(angulo) * velocidad;
+                this.vy = Math.sin(angulo) * velocidad;
+                this.radio = Math.random() * 3 + 1;
+                // Colores rosados, blancos y dorados
+                const colores = ['#ffffff', '#ff99cc', '#ffb3d9', '#ffd700'];
+                this.color = colores[Math.floor(Math.random() * colores.length)];
+                this.vida = 1;
+                this.decaimiento = Math.random() * 0.01 + 0.005;
+            }
+            actualizar() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vx *= 0.95; // Fricción
+                this.vy *= 0.95;
+                this.vida -= this.decaimiento;
+            }
+            dibujar() {
+                ctx.globalAlpha = Math.max(0, this.vida);
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radio, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = this.color;
+                ctx.fill();
+                ctx.globalAlpha = 1; // reset
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        let estrellasViaje = Array.from({ length: 400 }, () => new EstrellaViaje());
+        let particulasBigBang = [];
+
+        function animar() {
+            // Fondo dinámico
+            ctx.fillStyle = `rgba(${fondoColor.r}, ${fondoColor.g}, ${fondoColor.b}, ${fondoColor.a})`;
+            ctx.fillRect(0, 0, w, h);
+
+            if (fase === 'viaje' || fase === 'estrella') {
+                estrellasViaje.forEach(e => {
+                    e.actualizar();
+                    e.dibujar();
+                });
+            }
+
+            // Dibuja la estrella central creciendo
+            if (fase === 'estrella') {
+                ctx.beginPath();
+                ctx.arc(w/2, h/2, estrellaCentral.radio, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.shadowBlur = estrellaCentral.resplandor;
+                ctx.shadowColor = '#ffffff';
+                ctx.fill();
+                ctx.shadowBlur = 0; // reset
+            }
+
+            // Dibuja la explosión
+            if (fase === 'bigbang' || fase === 'rosa') {
+                particulasBigBang.forEach((p, index) => {
+                    p.actualizar();
+                    p.dibujar();
+                    if (p.vida <= 0) particulasBigBang.splice(index, 1);
+                });
+            }
+
+            requestAnimationFrame(animar);
+        }
+
+        animar();
+
+        // --- CRONOGRAMA DE LA EXPERIENCIA CINEMATOGRÁFICA ---
+
+        // 1. A los 3 segundos, frenamos el viaje y aparece la estrella
+        setTimeout(() => {
+            fase = 'estrella';
+            let frenoInterval = setInterval(() => {
+                velocidadViaje *= 0.9;
+                estrellaCentral.radio += 0.2;
+                estrellaCentral.resplandor += 2;
+                
+                if (velocidadViaje < 0.1) {
+                    clearInterval(frenoInterval);
+                    velocidadViaje = 0.1;
+                }
+            }, 30);
+        }, 3000);
+
+        // 2. A los 5.5 segundos, la estrella se comprime un poco (toma impulso)
+        setTimeout(() => {
+            estrellaCentral.radio = estrellaCentral.radio * 0.5;
+            estrellaCentral.resplandor = 100;
+        }, 5500);
+
+        // 3. A los 6 segundos: ¡EL BIG BANG!
+        setTimeout(() => {
+            fase = 'bigbang';
+            // Flash blanco en pantalla
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            
+            // Generar partículas
+            particulasBigBang = Array.from({ length: 500 }, () => new ParticulaExplosion());
+            
+            // Cambiar fondo gradualmente a rosa cósmico profundo
+            let colorInterval = setInterval(() => {
+                if (fondoColor.r < 30) fondoColor.r += 1;
+                if (fondoColor.g < 5) fondoColor.g += 0.2;
+                if (fondoColor.b < 20) fondoColor.b -= 0.5;
+                if (fondoColor.r >= 30) clearInterval(colorInterval);
+            }, 50);
+        }, 6000);
+
+        // 4. A los 6.5 segundos, pasamos a fase rosa (partículas flotando lentas)
+        setTimeout(() => {
+            fase = 'rosa';
+            // Añadir polvo estelar suave de fondo
+            setInterval(() => {
+                if (particulasBigBang.length < 150) {
+                    let p = new ParticulaExplosion();
+                    // Valores para modo "polvo estelar tranquilo"
+                    p.x = Math.random() * w;
+                    p.y = Math.random() * h;
+                    p.vx = (Math.random() - 0.5) * 0.5;
+                    p.vy = (Math.random() - 0.5) * 0.5;
+                    p.decaimiento = Math.random() * 0.002;
+                    p.radio = Math.random() * 1.5;
+                    particulasBigBang.push(p);
+                }
+            }, 100);
+        }, 6500);
+
+        // 5. A los 7.5 segundos: Aparece el mensaje
+        setTimeout(() => {
+            document.getElementById('mensaje-container').classList.add('visible');
+        }, 7500);
+
+    </script>
+</body>
+</html>
